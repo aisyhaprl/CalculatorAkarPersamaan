@@ -2,106 +2,234 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kalkulator SPL & Non Linear</title>
 
 <style>
-/* ================= TEMA KAMPUS & ECO ================= */
-:root {
-    --primary: #2f855a;      /* hijau kampus */
-    --secondary: #22543d;    /* hijau akademis */
-    --bg: #f0fdf4;           /* hijau pastel eco */
-    --card: #ffffff;
-    --text: #1c4532;
+/* ================= THEME VARIABLES ================= */
+:root{
+    --primary:#ec4899;
+    --secondary:#a855f7;
+    --accent:#f472b6;
+    --card:#ffffff;
+    --text:#4a044e;
+    --result-bg:#fce7f3;
 }
 
-* { box-sizing: border-box; }
-
-body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: var(--bg);
-    margin: 0;
-    padding: 30px;
-    color: var(--text);
+/* DARK MODE */
+body.dark{
+    --card:#251633;
+    --text:#f5d0fe;
+    --primary:#f472b6;
+    --secondary:#d8b4fe;
+    --accent:#fb7185;
+    --result-bg:#2a1a3d;
 }
 
-.container {
-    max-width: 900px;
-    margin: auto;
+*{
+    box-sizing:border-box;
+    transition:.35s ease;
 }
 
-.header {
-    text-align: center;
-    margin-bottom: 30px;
+/* ================= LOADING SCREEN ================= */
+#loader{
+    position:fixed;
+    inset:0;
+    background:linear-gradient(-45deg,#fbcfe8,#e9d5ff,#fdf2f8,#fce7f3);
+    background-size:400% 400%;
+    animation:gradientFlow 6s ease infinite;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
 }
 
-.header h1 {
-    color: var(--secondary);
-    letter-spacing: 0.5px;
+body.dark #loader{
+    background:linear-gradient(-45deg,#0f072a,#1a1025,#251633,#12091a);
+    background-size:400% 400%;
 }
 
-.header p {
-    color: #276749;
+.loader-box{
+    text-align:center;
+    color:white;
+}
+
+.spinner{
+    width:55px;
+    height:55px;
+    border:5px solid rgba(255,255,255,.3);
+    border-top:5px solid white;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:auto;
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg);}
+}
+
+/* ================= BODY + GRADIENT ================= */
+body{
+    font-family:"Segoe UI",sans-serif;
+    margin:0;
+    padding:20px;
+    min-height:100vh;
+    color:var(--text);
+    background:linear-gradient(-45deg,#fce7f3,#fdf2f8,#fbcfe8,#e9d5ff);
+    background-size:400% 400%;
+    animation:gradientFlow 18s ease infinite;
+}
+
+body.dark{
+    background:linear-gradient(-45deg,#0f072a,#1a1025,#251633,#12091a);
+    background-size:400% 400%;
+    animation:gradientFlow 20s ease infinite;
+}
+
+@keyframes gradientFlow{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+/* ================= DARK MODE BUTTON ================= */
+.toggle{
+    position:fixed;
+    top:18px;
+    right:18px;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    border:none;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    z-index:999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 6px 16px rgba(236,72,153,.4);
+}
+
+.toggle.animate{
+    animation:spinScale .5s ease;
+}
+
+@keyframes spinScale{
+    0%{transform:rotate(0) scale(1)}
+    50%{transform:rotate(180deg) scale(1.3)}
+    100%{transform:rotate(360deg) scale(1)}
+}
+
+/* ================= LAYOUT ================= */
+.container{
+    max-width:950px;
+    margin:auto;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:35px;
+}
+
+.header h1{
+    font-size:32px;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.header p{
+    color:var(--secondary);
 }
 
 /* ================= CARD ================= */
-.card {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 25px;
-    margin-bottom: 25px;
-    box-shadow: 0 8px 20px rgba(34, 84, 61, 0.15);
+.card{
+    background:var(--card);
+    border-radius:18px;
+    padding:26px;
+    margin-bottom:28px;
+    box-shadow:0 18px 35px rgba(236,72,153,.25);
+    border-top:5px solid var(--accent);
+    backdrop-filter:blur(6px);
 }
 
-.card h2 {
-    color: var(--secondary);
+.card:hover{
+    transform:translateY(-6px);
 }
 
-textarea, input {
-    width: 100%;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid #9ae6b4;
-    margin-top: 5px;
-    font-size: 14px;
+textarea,input{
+    width:100%;
+    padding:12px;
+    margin-top:6px;
+    border-radius:12px;
+    border:1px solid #f9a8d4;
+    background:#fdf2f8;
 }
 
-/* ================= BUTTON ================= */
-button {
-    margin-top: 15px;
-    padding: 12px 20px;
-    border-radius: 8px;
-    border: none;
-    background: var(--primary);
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.3s;
+body.dark textarea,
+body.dark input{
+    background:#1f1330;
+    border-color:#7c3aed;
+    color:white;
 }
 
-button:hover {
-    background: #276749;
+button{
+    margin-top:18px;
+    padding:14px;
+    width:100%;
+    border-radius:14px;
+    border:none;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    transform:scale(1.04);
 }
 
 /* ================= RESULT ================= */
-.result {
-    background: #dcfce7;
-    border-left: 6px solid var(--primary);
-    padding: 15px;
-    white-space: pre-wrap;
-    border-radius: 8px;
+.result{
+    background:var(--result-bg);
+    border-left:6px solid var(--primary);
+    padding:18px;
+    border-radius:14px;
+    white-space:pre-wrap;
+    font-family:Courier New,monospace;
 }
 
 /* ================= FOOTER ================= */
-.footer {
-    text-align: center;
-    margin-top: 30px;
-    font-size: 13px;
-    color: #276749;
+.footer{
+    text-align:center;
+    margin-top:35px;
+    font-size:13px;
+    color:var(--secondary);
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:768px){
+    .header h1{font-size:26px}
+    .toggle{width:34px;height:34px;font-size:16px}
 }
 </style>
 </head>
 
 <body>
+
+<!-- LOADING -->
+<div id="loader">
+    <div class="loader-box">
+        <div class="spinner"></div>
+        <p style="margin-top:12px;font-weight:bold;">Memuat Sistem...</p>
+    </div>
+</div>
+
+<!-- DARK MODE -->
+<button class="toggle" id="darkBtn" onclick="toggleDark()">🌙</button>
+
 <div class="container">
 
 <div class="header">
@@ -109,129 +237,82 @@ button:hover {
     <p>Metode Gauss-Jordan & Newton-Raphson</p>
 </div>
 
-<!-- ================= SPL LINEAR ================= -->
 <div class="card">
-<h2>🔢 Sistem Persamaan Linear (Gauss-Jordan)</h2>
-<p>Contoh input matriks augmented:</p>
+<h2>🔢 Sistem Persamaan Linear</h2>
 <pre>2 1 5
 1 3 6</pre>
-<textarea id="matrixInput" placeholder="Masukkan matriks di sini..."></textarea>
+<textarea id="matrixInput"></textarea>
 <button onclick="gaussJordan()">Hitung Gauss-Jordan</button>
 </div>
 
-<!-- ================= NON LINEAR ================= -->
 <div class="card">
-<h2>📈 Sistem Persamaan Non Linear (Newton-Raphson)</h2>
-
-<label>f(x, y)</label>
+<h2>📈 Sistem Persamaan Non Linear</h2>
 <input id="fx" value="x*x + y*y - 4">
-
-<label>g(x, y)</label>
 <input id="gx" value="x - y - 1">
-
-<label>Nilai Awal x₀</label>
 <input id="x0" value="1">
-
-<label>Nilai Awal y₀</label>
 <input id="y0" value="1">
-
 <button onclick="newtonRaphson()">Hitung Newton-Raphson</button>
 </div>
 
-<!-- ================= OUTPUT ================= -->
 <div class="card">
-<h2>📊 Hasil Perhitungan</h2>
-<div class="result" id="output">Hasil akan ditampilkan di sini...</div>
+<h2>📊 Hasil</h2>
+<div class="result" id="output">Hasil akan muncul di sini...</div>
 </div>
 
 <div class="footer">
-© 2025 | Kalkulator Metode Numerik – 🌱
+© 2025 | Kalkulator Metode Numerik – Analisa Numerik🌸
 </div>
 
 </div>
 
 <script>
-/* ================= PARSE MATRIX ================= */
-function parseMatrix() {
-    return document.getElementById("matrixInput").value
-        .trim()
-        .split("\n")
-        .map(r => r.trim().split(/\s+/).map(Number));
+/* LOADING */
+window.onload=()=>{
+    setTimeout(()=>document.getElementById("loader").style.display="none",1200);
 }
 
-/* ================= GAUSS JORDAN ================= */
-function gaussJordan() {
-    let A = parseMatrix();
-    let n = A.length;
-    let log = "Proses Gauss-Jordan:\n\n";
+const darkBtn=document.getElementById("darkBtn");
 
-    for (let i = 0; i < n; i++) {
-        if (A[i][i] === 0) {
-            for (let k = i + 1; k < n; k++) {
-                if (A[k][i] !== 0) {
-                    [A[i], A[k]] = [A[k], A[i]];
-                    break;
-                }
-            }
-        }
-
-        let pivot = A[i][i];
-        for (let j = 0; j <= n; j++) A[i][j] /= pivot;
-
-        for (let k = 0; k < n; k++) {
-            if (k !== i) {
-                let factor = A[k][i];
-                for (let j = 0; j <= n; j++) {
-                    A[k][j] -= factor * A[i][j];
-                }
-            }
-        }
-
-        log += `Langkah ${i+1}:\n${JSON.stringify(A)}\n\n`;
-    }
-
-    log += "Hasil Akhir:\n";
-    for (let i = 0; i < n; i++) {
-        log += `x${i+1} = ${A[i][n].toFixed(4)}\n`;
-    }
-
-    output.innerText = log;
+function toggleDark(){
+    document.body.classList.toggle("dark");
+    darkBtn.textContent=document.body.classList.contains("dark")?"☀️":"🌙";
+    darkBtn.classList.remove("animate");
+    void darkBtn.offsetWidth;
+    darkBtn.classList.add("animate");
 }
 
-/* ================= NEWTON RAPHSON ================= */
-function newtonRaphson() {
-    let fx = document.getElementById("fx").value;
-    let gx = document.getElementById("gx").value;
-
-    let x = parseFloat(x0.value);
-    let y = parseFloat(y0.value);
-
-    let h = 1e-4;
-    let out = "Iterasi Newton-Raphson:\n\n";
-
-    const f = (x,y)=>eval(fx);
-    const g = (x,y)=>eval(gx);
-
-    for (let i = 1; i <= 10; i++) {
-        let fxv = f(x,y), gxv = g(x,y);
-        let dfdx = (f(x+h,y)-fxv)/h;
-        let dfdy = (f(x,y+h)-fxv)/h;
-        let dgdx = (g(x+h,y)-gxv)/h;
-        let dgdy = (g(x,y+h)-gxv)/h;
-
-        let det = dfdx*dgdy - dfdy*dgdx;
-        if (det === 0) break;
-
-        let dx = (-fxv*dgdy + gxv*dfdy)/det;
-        let dy = (-dfdx*gxv + dgdx*fxv)/det;
-
-        x += dx;
-        y += dy;
-
-        out += `Iterasi ${i}: x=${x.toFixed(5)}, y=${y.toFixed(5)}\n`;
+function gaussJordan(){
+    let A=matrixInput.value.trim().split("\n").map(r=>r.split(/\s+/).map(Number));
+    let n=A.length,out="";
+    for(let i=0;i<n;i++){
+        let p=A[i][i];
+        for(let j=0;j<=n;j++)A[i][j]/=p;
+        for(let k=0;k<n;k++){
+            if(k!==i){
+                let f=A[k][i];
+                for(let j=0;j<=n;j++)A[k][j]-=f*A[i][j];
+            }
+        }
     }
+    for(let i=0;i<n;i++)out+=`x${i+1} = ${A[i][n].toFixed(4)}\n`;
+    output.innerText=out;
+}
 
-    output.innerText = out + `\nHasil Akhir:\nx=${x.toFixed(4)}\ny=${y.toFixed(4)}`;
+function newtonRaphson(){
+    let f=(x,y)=>eval(fx.value);
+    let g=(x,y)=>eval(gx.value);
+    let x=+x0.value,y=+y0.value,h=1e-4,out="";
+    for(let i=1;i<=10;i++){
+        let fxv=f(x,y),gxv=g(x,y);
+        let dfdx=(f(x+h,y)-fxv)/h, dfdy=(f(x,y+h)-fxv)/h;
+        let dgdx=(g(x+h,y)-gxv)/h, dgdy=(g(x,y+h)-gxv)/h;
+        let det=dfdx*dgdy-dfdy*dgdx;
+        if(det===0)break;
+        x+=(-fxv*dgdy+gxv*dfdy)/det;
+        y+=(-dfdx*gxv+dgdx*fxv)/det;
+        out+=`Iterasi ${i}: x=${x.toFixed(5)}, y=${y.toFixed(5)}\n`;
+    }
+    output.innerText=out+`\nHasil Akhir:\nx=${x.toFixed(4)}\ny=${y.toFixed(4)}`;
 }
 </script>
 
